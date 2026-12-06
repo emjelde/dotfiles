@@ -83,8 +83,8 @@ source "qemu" "gentoo-iso" {
   memory = var.memory
   # The qcow2 image only grows as it's used. The root volume gets half.
   disk_size = "80G"
-  disk_interface = "ide"
-  net_device = "e1000"
+  disk_interface = "virtio"
+  net_device = "virtio-net"
   headless = var.headless
   iso_url = var.iso_url
   iso_checksum = var.iso_checksum
@@ -125,7 +125,7 @@ build {
 
   provisioner "shell" {
     environment_vars = [
-      "BOOT_DEVICE=/dev/sda1",
+      "BOOT_DEVICE=/dev/vda1",
       "BTRFS_MOUNT_POINT=/mnt/btrfs",
       "CHROOT_SOURCE=${var.chroot_source}",
       "CPUS=${var.cpus}",
@@ -134,7 +134,7 @@ build {
       "GENTOO_MIRRORS=${var.gentoo_mirrors}",
       "GENTOO_MOUNT_POINT=/mnt/gentoo",
       "GENTOO_STAGE=${var.gentoo_stage}",
-      "LUKS_DEVICE=/dev/sda2",
+      "LUKS_DEVICE=/dev/vda2",
       "RELEASE_MIRROR=${var.gentoo_release_mirror}",
       "ROOT_DEVICE=/dev/${var.root_volume_group}/root",
       "ROOT_VOLUME_GROUP=${var.root_volume_group}",

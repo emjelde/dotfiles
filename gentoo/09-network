@@ -3,10 +3,8 @@
 chroot "$GENTOO_MOUNT_POINT" /bin/bash <<'EOF'
 set -o errexit -o xtrace
 
-# Activate network interface at boot
-ln -s /etc/init.d/net.lo /etc/init.d/net.enp0s3
-rc-update add net.enp0s3 default
-
-# Install a DHCP client used to automatically obtain an IP address
+# Install a DHCP client used to automatically obtain an IP address. Run it as
+# a service for all interfaces so the interface name doesn't matter.
 emerge --quiet net-misc/dhcpcd
+rc-update add dhcpcd default
 EOF

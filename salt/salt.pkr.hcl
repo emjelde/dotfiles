@@ -45,8 +45,8 @@ source "qemu" "gentoo-salt" {
   cpus = var.cpus
   memory = var.memory
   skip_resize_disk = true
-  disk_interface = "ide"
-  net_device = "e1000"
+  disk_interface = "virtio"
+  net_device = "virtio-net"
   qemuargs = [
      ["-bios", "/usr/share/edk2-ovmf/OVMF_CODE.fd"]
   ]

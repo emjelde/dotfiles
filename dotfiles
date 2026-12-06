@@ -180,7 +180,8 @@ run() {
          -m "${MEMORY}M" \
          -boot c \
          -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2-ovmf/OVMF_CODE.fd \
-         -drive file="${BUILD}/gentoo-${type}/gentoo-${type}",if=ide,cache=writeback,discard=ignore,format=qcow2
+         -drive file="${BUILD}/gentoo-${type}/gentoo-${type}",if=virtio,cache=writeback,discard=ignore,format=qcow2 \
+         -nic user,model=virtio-net-pci
    else
       (>&2 echo "Must first build a Gentoo VM, try \`./dotfiles build\`")
       exit 1
