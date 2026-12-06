@@ -79,8 +79,7 @@ build {
 
   provisioner "shell" {
     inline = [
-      "mkdir /etc/salt",
-      "mkdir /srv"
+      "mkdir --parents /etc/salt /srv"
     ]
   }
 
