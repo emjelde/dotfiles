@@ -3,7 +3,7 @@ include:
 
 profile:
   eselect.set:
-    - target: default/linux/amd64/17.1/desktop
+    - target: default/linux/amd64/23.0/desktop
     - order: 1
 
 gentools:
