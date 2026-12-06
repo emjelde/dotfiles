@@ -9,7 +9,7 @@ set -o errexit -o nounset -o xtrace
 
 # Set the time allowing a big adjustment and quit. The base system files should
 # be extracted with accurate time stamps.
-ntpd --quit --panicgate
+chronyd -q 'pool pool.ntp.org iburst'
 
 # Choose multilib (32-bit and 64-bit) stage 3 for now because 32-bit is still
 # needed for some applications.
