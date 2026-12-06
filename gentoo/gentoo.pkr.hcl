@@ -77,6 +77,8 @@ variable "vm_source" {
 source "qemu" "gentoo-iso" {
   vm_name = "gentoo-iso"
   output_directory = var.output_directory
+  # Fail rather than silently fall back to software emulation (tcg)
+  accelerator = "kvm"
   cpus = var.cpus
   memory = var.memory
   disk_interface = "ide"

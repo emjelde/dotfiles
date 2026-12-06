@@ -39,6 +39,8 @@ variable "vm_source" {
 source "qemu" "gentoo-salt" {
   vm_name = "gentoo-salt"
   output_directory = var.output_directory
+  # Fail rather than silently fall back to software emulation (tcg)
+  accelerator = "kvm"
   disk_image = true
   cpus = var.cpus
   memory = var.memory
