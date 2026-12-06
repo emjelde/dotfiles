@@ -26,7 +26,12 @@ while true; do case "$1" in
 esac done
 
 if $bdeps; then
-   emerge --quiet --noreplace --with-bdeps=y \
+   # lvm2 builds only device-mapper unless USE=lvm, which provides the lvm
+   # command and its OpenRC service
+   mkdir --parents /etc/portage/package.use
+   echo 'sys-fs/lvm2 lvm' > /etc/portage/package.use/lvm2
+
+   emerge --quiet --noreplace --changed-use --with-bdeps=y \
       sys-fs/btrfs-progs \
       sys-fs/cryptsetup \
       sys-fs/lvm2
