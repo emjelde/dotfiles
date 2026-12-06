@@ -15,7 +15,7 @@ urxvt:
       - fading-colors
       - font-styles
       - iso14755
-      - pixbuf
+      - gdk-pixbuf
       - unicode3
       - xft
     - require:

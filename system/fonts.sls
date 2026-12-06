@@ -6,7 +6,9 @@ media-fonts:
       - media-fonts/noto
       - media-fonts/noto-cjk
       - media-fonts/roboto
-      - media-fonts/source-pro
+      - media-fonts/source-code-pro
+      - media-fonts/source-sans
+      - media-fonts/source-serif
 
 # Fonts should really be configured through eselect but salt.states.eselect
 # only supports the 'set' action and we need an 'enable' action.

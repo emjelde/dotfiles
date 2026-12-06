@@ -16,6 +16,6 @@ deluge:
           - python
       - net-p2p/deluge:
         - use:
-          - qtk
+          - gui
     - require:
       - eselect: profile

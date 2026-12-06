@@ -29,13 +29,9 @@ passff-host:
       - pkg: firefox
       - pkg: pass
   portage_config.flags:
-    - names:
-      - ~www-plugins/passff-host-1.2.1:
-        - accept_keywords:
-          - ~ARCH
-      - www-plugins/passff-host:
-        - use:
-          - firefox
+    - name: www-plugins/passff-host
+    - use:
+      - firefox
     - require:
       - eselect: profile
   file.managed:
@@ -45,7 +41,10 @@ passff-host:
     - defaults:
         PASSWORD_STORE_DIR: {{ grains.xdg_data_home }}/pass
         PASSWORD_STORE_SIGNING_KEY: {{ grains.gpg_signing_key }}
-        version: 1.2.1
+        # The patch names the versioned source file, so the emerge fails when
+        # a newer passff-host becomes stable: bump this and regenerate the
+        # patch against that version's passff.py.
+        version: 1.2.5
     - makedirs: true
     - require_in:
       - pkg: passff-host

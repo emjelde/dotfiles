@@ -10,6 +10,8 @@ minecraft-server:
     - name: games-server/minecraft-server
     - license:
       - Mojang
+    - accept_keywords:
+      - ~ARCH
     - require:
       - eselect: profile
 
