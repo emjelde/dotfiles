@@ -12,8 +12,8 @@ x11-progs:
     - require:
       - pkg: x11
 
-# TODO SLiM is abandoned.
-# Replace with another display manager (maybe LightDM or SDDM)
+# SLiM lives on as slim-fork (x11-misc/slim 1.4.0, https://slim-fork.sourceforge.io/).
+# It is X11-only, so revisit the display manager if moving to Wayland.
 # https://wiki.gentoo.org/wiki/Display_manager
 x-dm:
   pkg.installed:
