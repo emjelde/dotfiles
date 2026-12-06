@@ -31,11 +31,11 @@ if ! command -v salt-call > /dev/null 2>&1; then
    # It is probably best to keep them in sync.
    mkdir --parents /etc/portage/package.use/app-admin
    echo 'app-admin/salt gnupg portage vim-syntax' > /etc/portage/package.use/app-admin/salt
-   # pyzmq seems to need zeromq drafts enabled?
-   # https://bugs.gentoo.org/703252
-   # https://bugs.gentoo.org/648088
-   mkdir --parents /etc/portage/package.use/net-libs
-   echo 'net-libs/zeromq drafts' > /etc/portage/package.use/net-libs/zeromq
+   # Salt only supports Python 3.12 in Gentoo, while the profile builds for a
+   # newer Python only. Add 3.12 as an extra target for every package so Salt
+   # and its dependencies (including Portage, which the pkg and portage_config
+   # states import) are built for it. Stopgap until Salt is replaced.
+   echo '*/* PYTHON_TARGETS: python3_12' > /etc/portage/package.use/00-salt-python
 
    emerge --quiet app-admin/salt
 
