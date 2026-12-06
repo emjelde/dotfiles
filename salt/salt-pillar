@@ -12,11 +12,14 @@ if [ ! -d "$SALT_KEYS" ] && [ ! -d "$PILLAR_DIR" ]; then
    umask 077
    # The mock pillar key uses %transient-key to generate keys faster along with
    # %no-protection to skip passphrase. Salt requires no passphrase as it works
-   # in a non-interactive mode.
+   # in a non-interactive mode. The algorithms are named explicitly because
+   # GnuPG 2.5's "default" picks one that libgcrypt may not support.
    mkdir --parents "$SALT_KEYS"
-   gpg --quiet --homedir "$SALT_KEYS" --batch --generate-key 2>/dev/null <<-'EOF'
-	Key-Type: default
-	Subkey-Type: default
+   gpg --quiet --homedir "$SALT_KEYS" --batch --generate-key <<-'EOF'
+	Key-Type: eddsa
+	Key-Curve: ed25519
+	Subkey-Type: ecdh
+	Subkey-Curve: cv25519
 	Name-Real: salt-master
 	Name-Comment: mock key
 	Expire-Date: 0
