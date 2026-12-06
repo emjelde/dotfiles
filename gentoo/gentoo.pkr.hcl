@@ -86,8 +86,15 @@ source "qemu" "gentoo-iso" {
   iso_checksum = var.iso_checksum
   ssh_username = var.ssh_username
   ssh_password = var.ssh_password
+  # The minimal ISO boots through GRUB. Edit the default entry, move to the end
+  # of its linux line and append the livecd-tools options that start sshd and
+  # set the root password, then boot with F10. The editor opens on a setparams
+  # line followed by a blank line and the search line, so linux is 3 lines down.
+  boot_wait = "5s"
   boot_command = [
-    "gentoo-nofb nokeymap dosshd passwd=${var.ssh_password}<enter>"
+    "e<down><down><down><end>",
+    " dosshd passwd=${var.ssh_password}",
+    "<f10>"
   ]
   shutdown_command = "shutdown -h now"
 }
