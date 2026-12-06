@@ -52,9 +52,7 @@ if [ ! -d "$SALT_KEYS" ] && [ ! -d "$PILLAR_DIR" ]; then
 	
 	# The salt/salt-pillar script generated the following using a mock gpg and ssh key
 	
-	$(print_identity bitbucket)
 	$(print_identity github)
-	$(print_identity visualstudio)
 	EOF
 else
    if [ ! -d "$SALT_KEYS" ]; then

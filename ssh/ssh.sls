@@ -35,14 +35,15 @@ fuse-conf:
     - match: '#user_allow_other'
     - mode: replace
 
-{% macro ssh(host, fingerprint, identityfile, username) %}
+{# The host key is given in full rather than as a fingerprint, so nothing is
+   fetched from the host when the state is applied. #}
+{% macro ssh(host, enc, key, identityfile, username) %}
 ssh-{{ host }}:
   ssh_known_hosts.present:
     - name: {{ host }}
     - user: {{ grains.user }}
-    - fingerprint: {{ fingerprint }}
-    - fingerprint_hash_type: md5
-    - enc: ssh-rsa
+    - enc: {{ enc }}
+    - key: {{ key }}
     - hash_known_hosts: false
     - require:
       - file: ssh
@@ -73,18 +74,11 @@ ssh-{{ host }}-identity:
       - file: ssh-{{ host }}-config
 {% endmacro %}
 
-{{ ssh(host='bitbucket.org',
-       fingerprint='97:8c:1b:f2:6f:14:6b:5c:3b:ec:aa:46:46:74:7c:40',
-       identityfile='bitbucket/id_rsa',
-       username='emjelde')
-}}
+{# github.com ED25519 host key, SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
+   https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints #}
 {{ ssh(host='github.com',
-       fingerprint='16:27:ac:a5:76:28:2d:36:63:1b:56:4d:eb:df:a6:48',
+       enc='ssh-ed25519',
+       key='AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl',
        identityfile='github/id_rsa',
-       username='emjelde')
-}}
-{{ ssh(host='vs-ssh.visualstudio.com',
-       fingerprint='97:70:33:82:fd:29:3a:73:39:af:6a:07:ad:f8:80:49',
-       identityfile='visualstudio/id_rsa',
        username='emjelde')
 }}
