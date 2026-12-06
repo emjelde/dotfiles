@@ -19,7 +19,12 @@ RSYNC_MIRROR=${RSYNC_MIRROR:-rsync://rsync.gentoo.org/gentoo-portage}
 
 # Get the path to the latest autobuild
 DIST="${RELEASE_MIRROR}/releases/amd64/autobuilds"
-ISO_PATH=$(wget -q -O- "${DIST}/latest-install-amd64-minimal.txt" | tail -n 1 | cut -f 1 -d ' ')
+# The file is PGP clearsigned, so pick out the line naming the ISO
+ISO_PATH=$(wget -q -O- "${DIST}/latest-install-amd64-minimal.txt" | grep -E '^[^#].*\.iso ' | tail -n 1 | cut -f 1 -d ' ')
+if [ -z "$ISO_PATH" ]; then
+   (>&2 echo "Could not find the latest minimal ISO in ${DIST}")
+   exit 1
+fi
 ISO="$(basename "$ISO_PATH")"
 AUTOBUILD="$(dirname "$ISO_PATH")"
 AUTOBUILD_DIR="${BUILD}/autobuilds/${AUTOBUILD}"
