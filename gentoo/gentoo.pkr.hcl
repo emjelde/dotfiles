@@ -149,11 +149,10 @@ build {
       "gentoo/03-mounts",
       "gentoo/04-resolvconf",
       "gentoo/05-portage",
-      "gentoo/06-timezone",
-      "gentoo/07-fstab",
-      "gentoo/08-kernel",
-      "gentoo/09-network",
-      "gentoo/10-system"
+      "gentoo/06-fstab",
+      "gentoo/07-kernel",
+      "gentoo/08-network",
+      "gentoo/09-system"
     ]
   }
 
