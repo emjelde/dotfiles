@@ -1,3 +1,6 @@
+include:
+  - ..portage
+
 x11:
   pkg.installed:
     - name: x11-base/xorg-server
@@ -45,6 +48,16 @@ x-defaults:
 x-lock:
   pkg.installed:
     - name: x11-misc/xlockmore
+    - require:
+      - portage_config: x-lock
+  portage_config.flags:
+    - names:
+      # The GTK 2 front-end (xglock) currently doesn't build and isn't needed
+      - x11-misc/xlockmore:
+        - use:
+          - -gtk
+    - require:
+      - eselect: profile
   file.accumulated:
     - name: .Xdefaults
     - filename: {{ grains.user_home }}/.Xdefaults
