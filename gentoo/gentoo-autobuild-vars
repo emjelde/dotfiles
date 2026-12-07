@@ -6,14 +6,9 @@
 
 set -o errexit -o nounset -o xtrace
 
-# Gentoo source and Portage tree mirrors, if empty automatically select a mirror
-if [ -z "${GENTOO_MIRRORS:-}" ]; then
-   GENTOO_MIRRORS=$(mirrorselect -R "${MIRRORSELECT_REGION:-North America}" \
-                                 -c "${MIRRORSELECT_COUNTRY:-USA}" --http -o \
-      | grep 'GENTOO_MIRRORS=' | tr -d '"' | sed 's/\/$//')
-   GENTOO_MIRRORS="${GENTOO_MIRRORS#GENTOO_MIRRORS=}"
-fi
-GENTOO_MIRRORS=${GENTOO_MIRRORS:-http://distfiles.gentoo.org}
+# Gentoo source and Portage tree mirrors. distfiles.gentoo.org is served through
+# a CDN, so it should be a good choice for most places.
+GENTOO_MIRRORS=${GENTOO_MIRRORS:-https://distfiles.gentoo.org}
 RELEASE_MIRROR=${RELEASE_MIRROR:-${GENTOO_MIRRORS%% *}}
 RSYNC_MIRROR=${RSYNC_MIRROR:-rsync://rsync.gentoo.org/gentoo-portage}
 
