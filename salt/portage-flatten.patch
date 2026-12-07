@@ -1,0 +1,11 @@
+--- a/salt/modules/portage_config.py
++++ b/salt/modules/portage_config.py
+@@ -308,7 +308,7 @@
+     if conf == "accept_keywords":
+         tmp = new_flags + [i for i in old_flags if _check_accept_keywords(new_flags, i)]
+     else:
+-        tmp = portage.flatten(args)
++        tmp = old_flags + new_flags
+     flags = {}
+     for flag in tmp:
+         if flag[0] == "-":

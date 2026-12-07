@@ -1,3 +1,4 @@
+portage-flatten.patch
 salt-apply
 salt-pillar
 salt-top

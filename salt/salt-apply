@@ -36,6 +36,10 @@ if ! command -v salt-call > /dev/null 2>&1; then
    # and its dependencies (including Portage, which the pkg and portage_config
    # states import) are built for it. Stopgap until Salt is replaced.
    echo '*/* PYTHON_TARGETS: python3_12' > /etc/portage/package.use/00-salt-python
+   # Salt's portage_config module calls portage.flatten, which Portage no
+   # longer has. Portage applies the patch whenever salt is emerged.
+   mkdir --parents /etc/portage/patches/app-admin/salt
+   cp salt/portage-flatten.patch /etc/portage/patches/app-admin/salt/
 
    emerge --quiet app-admin/salt
 
