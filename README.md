@@ -17,26 +17,31 @@ separate build process that is part of the initial Gentoo installation.
 The build command creates a Gentoo machine image using
 [Packer](https://packer.io/intro).
 
-Install Packer on Gentoo which currently requires accept keywords changes, you
-can add these as shown below:
+Install Packer on Gentoo which currently requires accept keywords changes and
+accepting its license (BUSL-1.1), you can add these as shown below:
 
 ```sh
-# The HCL2 template files require a Packer version of at least 1.6.1.
-mkdir --parents /etc/portage/package.accept_keywords/dev-util
-echo ~dev-util/packer-1.7.2 > /etc/portage/package.accept_keywords/dev-util/packer
+echo dev-util/packer ~amd64 > /etc/portage/package.accept_keywords/packer
+echo dev-util/packer BUSL-1.1 > /etc/portage/package.license/packer
 
 # Install Packer
 emerge dev-util/packer
 ```
 
 Packer also provides additional
-[install options](https://www.packer.io/intro/getting-started/install).
+[install options](https://developer.hashicorp.com/packer/install).
 
-The configuration uses the Packer builder for QEMU:
+The configuration uses the Packer plugin for QEMU and KVM:
 
 ```sh
 # Install QEMU
 emerge app-emulation/qemu
+
+# Install the Packer QEMU plugin (as the user running the build)
+packer plugins install github.com/hashicorp/qemu
+
+# The build requires KVM, add the user running the build to the kvm group
+gpasswd --add "$USER" kvm
 ```
 
 Now run the build command:
