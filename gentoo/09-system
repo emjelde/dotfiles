@@ -2,6 +2,14 @@
 
 set -o errexit -o xtrace
 
+# Generate a key for the salt build to log in as root. Packer downloads the
+# private key into the build output and the salt build removes the public key
+# when it's done. Root login with a key is allowed by default
+# (PermitRootLogin prohibit-password).
+( umask 077; ssh-keygen -q -t ed25519 -N '' -C 'dotfiles build' -f /dev/shm/root_ssh_key )
+install --directory --mode 700 "${GENTOO_MOUNT_POINT}/root/.ssh"
+install --mode 600 /dev/shm/root_ssh_key.pub "${GENTOO_MOUNT_POINT}/root/.ssh/authorized_keys"
+
 chroot "$GENTOO_MOUNT_POINT" /bin/bash <<'EOF'
 set -o errexit -o nounset -o xtrace
 
@@ -9,7 +17,7 @@ UID_GID=1337
 groupadd -g $UID_GID evan
 # Add user 'evan' without an initial home because one was added earlier.
 # Add to usb group for smartcard functions.
-# Add to wheel group to be able to use `su` for root.
+# Add to wheel group to be able to use sudo.
 useradd --no-create-home \
         --uid $UID_GID \
         --gid $UID_GID \
@@ -19,10 +27,13 @@ useradd --no-create-home \
 chmod 750 /home/evan /snapshots/.evan
 chown evan: /home/evan /snapshots/.evan
 
-echo evan:correcthorsebatterystaple | chpasswd
-echo root:correcthorsebatterystaple | chpasswd
+# Don't trace the password
+set +o xtrace
+echo "evan:${USER_PASSWORD}" | chpasswd
+set -o xtrace
 
-# Configure ssh for second stage provisioning
-sed --in-place 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+# Root has no password, use sudo instead
+passwd --lock root
+
 rc-update add sshd default
 EOF

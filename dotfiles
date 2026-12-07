@@ -67,11 +67,27 @@ build_gentoo_iso() {
    local only=${1:-false}
    if [ ! -e "${BUILD}/gentoo-iso" ]; then
       source_env
+
+      # Checked before source_vm_vars turns on xtrace, which would print it
+      if [ -z "${USER_PASSWORD:-}" ]; then
+         (>&2 echo 'Set USER_PASSWORD in .env for the user')
+         exit 1
+      fi
+      # Passwords go to Packer through the environment, not -var, which
+      # xtrace and the process list would show
+      export PKR_VAR_user_password="$USER_PASSWORD"
+      # Root password for the install ISO's SSH, it only exists in the live
+      # environment
+      export PKR_VAR_ssh_password="$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32)"
+
       source_vm_vars
 
       # Download the Gentoo autobuilds (minimal install ISO and Stage 3 tarball)
       source gentoo/gentoo-autobuild-vars
 
+      # The build output includes the LUKS key file and the root SSH key, so
+      # keep everything Packer creates private
+      umask 077
       export PACKER_LOG_PATH="${BUILD}/gentoo-iso.log"
       packer build \
              -var cpuflags="${CPU_FLAGS}" \
@@ -106,6 +122,7 @@ build_gentoo_salt() {
              -var cpus=${CPUS} \
              -var memory=${MEMORY} \
              -var iso_url="${BUILD}/gentoo-iso/gentoo-iso" \
+             -var ssh_private_key_file="${BUILD}/gentoo-iso/root_ssh_key" \
              -var output_directory="${BUILD}/gentoo-salt" \
              salt/salt.pkr.hcl
    else

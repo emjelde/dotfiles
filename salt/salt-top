@@ -81,6 +81,7 @@ statedir salt
 statedir smartcard
 statedir ssh
 statefile 'system.fonts'
+statefile 'system.sudo'
 statefile 'system.system'
 statefile 'system.time'
 statedir thunderbird

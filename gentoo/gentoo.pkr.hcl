@@ -66,7 +66,12 @@ variable "ssh_username" {
 
 variable "ssh_password" {
   type = string
-  default = "correcthorsebatterystaple"
+  sensitive = true
+}
+
+variable "user_password" {
+  type = string
+  sensitive = true
 }
 
 variable "vm_source" {
@@ -140,6 +145,7 @@ build {
       "ROOT_VOLUME_GROUP=${var.root_volume_group}",
       "RSYNC_MIRROR=${var.gentoo_rsync_mirror}",
       "SWAP_DEVICE=/dev/${var.root_volume_group}/swap",
+      "USER_PASSWORD=${var.user_password}",
       "VM_SOURCE=${var.vm_source}"
     ]
 
@@ -159,6 +165,13 @@ build {
   provisioner "file" {
     source = "/dev/shm/initramfs.key"
     destination = "${var.output_directory}/initramfs.key"
+    direction = "download"
+  }
+
+  # Key for the salt build to log in as root, see gentoo/09-system
+  provisioner "file" {
+    source = "/dev/shm/root_ssh_key"
+    destination = "${var.output_directory}/root_ssh_key"
     direction = "download"
   }
 }

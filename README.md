@@ -44,6 +44,13 @@ packer plugins install github.com/hashicorp/qemu
 gpasswd --add "$USER" kvm
 ```
 
+Set a password for the user in `.env` (see `.env.example`), root has no
+password, use sudo instead:
+
+```sh
+echo 'USER_PASSWORD=...' >> .env
+```
+
 Now run the build command:
 
 ```sh
