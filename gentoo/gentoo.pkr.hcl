@@ -81,6 +81,8 @@ source "qemu" "gentoo-iso" {
   accelerator = "kvm"
   cpus = var.cpus
   memory = var.memory
+  # The qcow2 image only grows as it's used. The root volume gets half.
+  disk_size = "80G"
   disk_interface = "ide"
   net_device = "e1000"
   headless = var.headless

@@ -44,6 +44,7 @@ source "qemu" "gentoo-salt" {
   disk_image = true
   cpus = var.cpus
   memory = var.memory
+  skip_resize_disk = true
   disk_interface = "ide"
   net_device = "e1000"
   qemuargs = [
