@@ -17,7 +17,7 @@ cd $CHROOT_SOURCE
 
 # Prepare initramfs
 export INITRAMFS_SOURCE=/usr/src/initramfs/initramfs.list
-kernel/initramfs.sh --with-bdeps
+kernel/initramfs.sh --install-deps
 
 # Apply custom kernel patches
 mkdir --parents /etc/portage/patches/sys-kernel/gentoo-sources

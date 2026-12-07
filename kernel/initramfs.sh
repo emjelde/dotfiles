@@ -5,33 +5,33 @@
 set -o errexit -o nounset
 
 force=false
-bdeps=false
+install_deps=false
 
 help=$(cat <<'USAGE'
 Usage: kernel/initramfs.sh [OPTION]
 
-  -f, --force       Replace /usr/src/initramfs/initramfs.list
-  -d, --with-bdeps  Install initramfs dependencies
-  -h, --help        Display this help and exit
+  -f, --force         Replace /usr/src/initramfs/initramfs.list
+  -d, --install-deps  Install initramfs dependencies
+  -h, --help          Display this help and exit
 USAGE
 )
 
-opts="$(getopt -o fdh -l force,with-bdeps,help -n kernel/initramfs.sh -- "$@")"
+opts="$(getopt -o fdh -l force,install-deps,help -n kernel/initramfs.sh -- "$@")"
 eval set -- "$opts"
 while true; do case "$1" in
    -f|--force) shift; force=true ;;
-   -d|--with-bdeps) shift; bdeps=true ;;
+   -d|--install-deps) shift; install_deps=true ;;
    -h|--help) shift; echo "$help"; exit 0 ;;
    --) shift; break ;;
 esac done
 
-if $bdeps; then
+if $install_deps; then
    # lvm2 builds only device-mapper unless USE=lvm, which provides the lvm
    # command and its OpenRC service
    mkdir --parents /etc/portage/package.use
    echo 'sys-fs/lvm2 lvm' > /etc/portage/package.use/lvm2
 
-   emerge --quiet --noreplace --changed-use --with-bdeps=y \
+   emerge --quiet --noreplace --changed-use \
       sys-fs/btrfs-progs \
       sys-fs/cryptsetup \
       sys-fs/lvm2
