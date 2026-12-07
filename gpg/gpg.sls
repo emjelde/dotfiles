@@ -44,6 +44,15 @@ gpg.conf:
     - require:
       - file: gpg-homedir
 
+dirmngr.conf:
+  file.managed:
+    - name: {{ grains.user_home }}/.gnupg/dirmngr.conf
+    - source: salt://dotfiles/gpg/dirmngr.conf
+    - user: {{ grains.user }}
+    - group: {{ grains.user }}
+    - require:
+      - file: gpg-homedir
+
 gpg-agent.conf:
   file.managed:
     - name: {{ grains.user_home }}/.gnupg/gpg-agent.conf
