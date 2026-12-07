@@ -72,3 +72,9 @@ Next, the salt state is prepared using `salt/salt-top`. Packer then
 boots the VM image *build/gentoo-iso* and using *salt/salt.pkr.hcl* Packer will
 install and run Salt using the script `salt/salt-apply`. This will create the
 VM image *build/gentoo-salt*.
+
+The disk is encrypted with LUKS using a key file that is built into the kernel
+on the EFI boot partition, so the system boots without a passphrase. The key
+is only as safe as the boot partition, so keep it separate (on a USB drive for
+example) for the encryption to protect anything. The key file is also saved as
+*build/gentoo-iso/initramfs.key*.
