@@ -16,10 +16,16 @@ Available commands are:
 USAGE
 )
 
+# Print an error followed by the help to stderr and exit
+usage_error() {
+   local error="$1" help="$2"
+   { echo "$error"; echo; echo "$help"; } >&2
+   exit 1
+}
+
 # Display the help if no commands are given
 if [ $# -eq 0 ]; then
-   echo "$help"
-   exit 1
+   usage_error 'No command given' "$help"
 fi
 
 # Location of Packer output including files needed during the build
@@ -151,39 +157,47 @@ build() {
       exit 0
    fi
 
+   if [ $# -gt 1 ]; then
+      usage_error "Unexpected argument '$2'" "$help"
+   fi
+
    local only=true
    case "$1" in
       iso) shift; build_gentoo_iso $only ;;
       salt) shift; build_gentoo_salt ;;
       help) shift; echo "$help"; exit 0 ;;
-      *) shift; echo "$help"; exit 1 ;;
+      *) usage_error "Unknown command '$1'" "$help" ;;
    esac
 }
 
 # Run the Gentoo VM after one or more build steps
 run() {
    local help=$(cat <<-USAGE
-	Usage: dotfiles run [command] [--persist]
+	Usage: dotfiles run [image] [--persist]
 
-	Runs the Gentoo VM image using QEMU, defaults to any available VM if command not specified.
+	Runs a Gentoo VM image using QEMU, the salt image if it was built,
+	otherwise the base image.
 
 	Changes made in the VM are discarded when it exits, unless --persist is
 	given. The base image is the input of the salt build and is never changed.
 
-	Available commands are:
+	Available images are:
 	  iso   Run base Gentoo VM
 	  salt  Run full Gentoo VM
-	  help  Display this help and exit
+
+	Use 'dotfiles run help' to display this help and exit.
 	USAGE
    )
 
    local type= persist=false
    while [ $# -gt 0 ]; do
       case "$1" in
-         iso|salt) type="$1"; shift ;;
+         iso|salt)
+            [ -z "$type" ] || usage_error "Only one image can be run, got '$type' and '$1'" "$help"
+            type="$1"; shift ;;
          --persist) persist=true; shift ;;
          help) shift; echo "$help"; exit 0 ;;
-         *) shift; echo "$help"; exit 1 ;;
+         *) usage_error "Unknown argument '$1'" "$help" ;;
       esac
    done
    if [ -z "$type" ]; then
@@ -262,10 +276,18 @@ clean() {
    fi
 
    case "$1" in
-      all) shift; clean_all ;;
-      build) shift; clean_build "$@" ;;
+      all)
+         [ $# -eq 1 ] || usage_error "Unexpected argument '$2'" "$help"
+         clean_all ;;
+      build)
+         [ $# -le 2 ] || usage_error "Unexpected argument '$3'" "$help"
+         case "${2-}" in
+            ''|iso|salt) ;;
+            *) usage_error "Unknown build type '$2'" "$help" ;;
+         esac
+         shift; clean_build "$@" ;;
       help) shift; echo "$help"; exit 0 ;;
-      *) shift; echo "$help"; exit 1 ;;
+      *) usage_error "Unknown command '$1'" "$help" ;;
    esac
 }
 
@@ -278,5 +300,5 @@ case "$1" in
      run) shift;   run "$@" ;;
    clean) shift; clean "$@" ;;
    help) shift; echo "$help"; exit 0 ;;
-   *) shift; echo "$help"; exit 1 ;;
+   *) usage_error "Unknown command '$1'" "$help" ;;
 esac
