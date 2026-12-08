@@ -163,9 +163,12 @@ build() {
 # Run the Gentoo VM after one or more build steps
 run() {
    local help=$(cat <<-USAGE
-	Usage: dotfiles run [command]
+	Usage: dotfiles run [command] [--persist]
 
 	Runs the Gentoo VM image using QEMU, defaults to any available VM if command not specified.
+
+	Changes made in the VM are discarded when it exits, unless --persist is
+	given. The base image is the input of the salt build and is never changed.
 
 	Available commands are:
 	  iso   Run base Gentoo VM
@@ -174,16 +177,25 @@ run() {
 	USAGE
    )
 
-   local type=
-   if [ $# -eq 0 ]; then
-      type=$([ -e "${BUILD}/gentoo-salt" ] && echo salt || echo iso)
-   else
+   local type= persist=false
+   while [ $# -gt 0 ]; do
       case "$1" in
          iso|salt) type="$1"; shift ;;
+         --persist) persist=true; shift ;;
          help) shift; echo "$help"; exit 0 ;;
          *) shift; echo "$help"; exit 1 ;;
       esac
+   done
+   if [ -z "$type" ]; then
+      type=$([ -e "${BUILD}/gentoo-salt" ] && echo salt || echo iso)
    fi
+   if $persist && [ "$type" = iso ]; then
+      (>&2 echo "The base image can't be persisted, it is the input of the salt build")
+      exit 1
+   fi
+   # Write changes to a temporary overlay instead of the image
+   local snapshot=-snapshot
+   if $persist; then snapshot=; fi
    if [ -e "${BUILD}/gentoo-${type}/gentoo-${type}" ]; then
       echo "Running gentoo-${type}..."
 
@@ -199,7 +211,8 @@ run() {
          -boot c \
          -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2-ovmf/OVMF_CODE.fd \
          -drive file="${BUILD}/gentoo-${type}/gentoo-${type}",if=virtio,cache=writeback,discard=ignore,format=qcow2 \
-         -nic user,model=virtio-net-pci
+         -nic user,model=virtio-net-pci \
+         ${snapshot}
    else
       (>&2 echo "Must first build a Gentoo VM, try \`./dotfiles build\`")
       exit 1
