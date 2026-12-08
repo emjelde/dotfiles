@@ -200,14 +200,17 @@ run() {
       echo "Running gentoo-${type}..."
 
       source_env
-      source_vm_vars
+
+      # Running the VM needs far less than building it, see .env.example
+      local cpus=${RUN_CPUS:-4}
+      local memory=${RUN_MEMORY:-8192}
 
       qemu-system-x86_64 \
          -name "gentoo-${type}" \
          -machine type=pc,accel=kvm \
          -cpu host \
-         -smp cpus="$CPUS",sockets="$CPUS" \
-         -m "${MEMORY}M" \
+         -smp "$cpus" \
+         -m "${memory}M" \
          -boot c \
          -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2-ovmf/OVMF_CODE.fd \
          -drive file="${BUILD}/gentoo-${type}/gentoo-${type}",if=virtio,cache=writeback,discard=ignore,format=qcow2 \
