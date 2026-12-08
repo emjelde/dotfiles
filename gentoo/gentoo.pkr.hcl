@@ -84,6 +84,8 @@ source "qemu" "gentoo-iso" {
   output_directory = var.output_directory
   # Fail rather than silently fall back to software emulation (tcg)
   accelerator = "kvm"
+  # Pass through the host CPU features, e.g. AES-NI for the LUKS disk
+  cpu_model = "host"
   cpus = var.cpus
   memory = var.memory
   # The qcow2 image only grows as it's used. The root volume gets half.

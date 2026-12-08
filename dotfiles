@@ -193,6 +193,7 @@ run() {
       qemu-system-x86_64 \
          -name "gentoo-${type}" \
          -machine type=pc,accel=kvm \
+         -cpu host \
          -smp cpus="$CPUS",sockets="$CPUS" \
          -m "${MEMORY}M" \
          -boot c \
