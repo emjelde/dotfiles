@@ -67,6 +67,26 @@ make --quiet defconfig
 ./scripts/config --enable crypto
 ./scripts/config --enable crypto_xts
 
+# Display, defconfig only has the VGA text console which UEFI doesn't provide
+
+# Device Drivers  --->
+#     Firmware Drivers  --->
+#         [*] Mark VGA/VBE/EFI FB as generic system framebuffer
+#     Graphics support  --->
+#         <*> Direct Rendering Manager (XFree86 4.1.0 and higher DRI support)  --->
+#             Supported DRM clients  --->
+#                 [*] Enable legacy fbdev support for your modesetting driver
+#             Drivers for system framebuffers  --->
+#                 <*> Simple framebuffer driver
+#             <*> DRM Support for bochs dispi vga interface (qemu stdvga)
+#         Console display driver support  --->
+#             [*] Framebuffer Console support
+./scripts/config --enable sysfb_simplefb
+./scripts/config --enable drm_fbdev_emulation
+./scripts/config --enable drm_simpledrm
+./scripts/config --enable drm_bochs
+./scripts/config --enable framebuffer_console
+
 # Update config setting new symbols to their default values without prompts
 make --quiet olddefconfig
 
