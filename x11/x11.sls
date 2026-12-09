@@ -53,6 +53,14 @@ x-dm-sessions:
     - require:
       - file: x-dm-sessiondir
 
+# Logins need elogind for XDG_RUNTIME_DIR and OpenRC user services,
+# pam_elogind expects it to be running. It starts dbus as well.
+elogind:
+  service.running:
+    - enable: true
+    - require:
+      - pkg: x11
+
 # TODO look into using .Xresources instead
 # https://superuser.com/questions/243914/xresources-or-xdefaults
 x-defaults:
