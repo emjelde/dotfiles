@@ -88,6 +88,10 @@ export XDG_CACHE_HOME=$HOME/.cache
 # (analogous to /usr/share)
 export XDG_DATA_HOME=$HOME/.local/share
 
+# Where user-specific state data that should persist between
+# restarts should be written (analogous to /var/lib)
+export XDG_STATE_HOME=$HOME/.local/state
+
 {{ accumulator['.bashrc']|join('\n') }}
 
 ## Source .bashrc.d
