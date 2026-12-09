@@ -26,8 +26,8 @@ useradd --no-create-home \
         evan
 # Mount the home subvolume, otherwise this changes the mount point under it
 mount /home/evan
-chmod 750 /home/evan /snapshots/.evan
-chown evan: /home/evan /snapshots/.evan
+chmod 750 /home/evan
+chown evan: /home/evan
 umount /home/evan
 
 # Don't trace the password
