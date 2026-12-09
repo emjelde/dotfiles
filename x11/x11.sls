@@ -33,6 +33,26 @@ x-dm:
     - require:
       - pkg: x-dm
 
+# Without a session chosen with F1, SLiM starts XSESSION (awesome). Its F1 list
+# is otherwise read from /etc/X11/Sessions, which also has a generic Xsession
+# that starts no window manager, so only offer awesome.
+x-dm-sessiondir:
+  file.replace:
+    - name: /etc/slim.conf
+    - pattern: '^(sessiondir\s.*)$'
+    - repl: '#\1'
+    - require:
+      - pkg: x-dm
+
+x-dm-sessions:
+  file.line:
+    - name: /etc/slim.conf
+    - mode: ensure
+    - after: '^#sessions\s'
+    - content: 'sessions            awesome'
+    - require:
+      - file: x-dm-sessiondir
+
 # TODO look into using .Xresources instead
 # https://superuser.com/questions/243914/xresources-or-xdefaults
 x-defaults:
