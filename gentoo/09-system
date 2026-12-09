@@ -24,8 +24,11 @@ useradd --no-create-home \
         --groups usb,wheel \
         --shell /bin/bash \
         evan
+# Mount the home subvolume, otherwise this changes the mount point under it
+mount /home/evan
 chmod 750 /home/evan /snapshots/.evan
 chown evan: /home/evan /snapshots/.evan
+umount /home/evan
 
 # Don't trace the password
 set +o xtrace
