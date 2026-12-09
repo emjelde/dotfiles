@@ -70,14 +70,11 @@ build {
 
   provisioner "shell-local" {
     environment_vars = [
-      "PILLAR_DIR=${var.output_directory}/pillar",
-      "SALT_DIR=${var.output_directory}/salt",
-      "SALT_KEYS=${var.output_directory}/salt-keys"
+      "SALT_DIR=${var.output_directory}/salt"
     ]
 
     inline = [
-      "salt/salt-top --force",
-      "salt/salt-pillar"
+      "salt/salt-top --force"
     ]
   }
 
@@ -94,17 +91,8 @@ build {
 
   provisioner "file" {
     generated = true
-    sources = [
-      "${var.output_directory}/pillar",
-      "${var.output_directory}/salt"
-    ]
+    source = "${var.output_directory}/salt"
     destination = "/srv"
-  }
-
-  provisioner "file" {
-    generated = true
-    source = "${var.output_directory}/salt-keys"
-    destination = "/etc/salt/gpgkeys"
   }
 
   provisioner "shell" {

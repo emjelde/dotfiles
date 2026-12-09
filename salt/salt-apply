@@ -30,7 +30,7 @@ if ! command -v salt-call > /dev/null 2>&1; then
    # Salt USE flags are managed here as well as in salt/salt.sls.
    # It is probably best to keep them in sync.
    mkdir --parents /etc/portage/package.use/app-admin
-   echo 'app-admin/salt gnupg portage vim-syntax' > /etc/portage/package.use/app-admin/salt
+   echo 'app-admin/salt portage vim-syntax' > /etc/portage/package.use/app-admin/salt
    # Salt only supports Python 3.12 in Gentoo, while the profile builds for a
    # newer Python only. Add 3.12 as an extra target for every package so Salt
    # and its dependencies (including Portage, which the pkg and portage_config
@@ -52,8 +52,5 @@ else
    # Continue when --force is not used
    [ $? -ne 128 ] && exit 1
 fi
-
-# Generate pillar if needed
-salt/salt-pillar
 
 salt-call state.apply --log-level info "$dry_run"

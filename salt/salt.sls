@@ -8,7 +8,6 @@ salt:
       # It is probably best to keep them in sync.
       - app-admin/salt:
         - use:
-          - gnupg
           - portage
           - vim-syntax
     - require:

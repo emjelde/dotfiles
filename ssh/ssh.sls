@@ -65,10 +65,10 @@ ssh-{{ host }}-config:
 ssh-{{ host }}-identity:
   file.managed:
     - name: {{ grains.user_home }}/.ssh/{{ identityfile }}
-    - contents_pillar: .ssh/{{ identityfile }}
+    - source: salt://dotfiles/ssh/{{ identityfile }}
     - user: {{ grains.user }}
     - group: {{ grains.user }}
-    - mode: 600
+    - mode: 644
     - makedirs: true
     - require_in:
       - file: ssh-{{ host }}-config
@@ -79,6 +79,6 @@ ssh-{{ host }}-identity:
 {{ ssh(host='github.com',
        enc='ssh-ed25519',
        key='AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl',
-       identityfile='github/id_rsa',
+       identityfile='github.pub',
        username='emjelde')
 }}
