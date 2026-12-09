@@ -181,6 +181,9 @@ run() {
 	Changes made in the VM are discarded when it exits, unless --persist is
 	given. The base image is the input of the salt build and is never changed.
 
+	SSH is forwarded to localhost, port 2222 unless RUN_SSH_PORT is set:
+	  ssh -p 2222 evan@localhost
+
 	Available images are:
 	  iso   Run base Gentoo VM
 	  salt  Run full Gentoo VM
@@ -218,6 +221,7 @@ run() {
       # Running the VM needs far less than building it, see .env.example
       local cpus=${RUN_CPUS:-4}
       local memory=${RUN_MEMORY:-8192}
+      local ssh_port=${RUN_SSH_PORT:-2222}
 
       qemu-system-x86_64 \
          -name "gentoo-${type}" \
@@ -228,7 +232,7 @@ run() {
          -boot c \
          -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2-ovmf/OVMF_CODE.fd \
          -drive file="${BUILD}/gentoo-${type}/gentoo-${type}",if=virtio,cache=writeback,discard=ignore,format=qcow2 \
-         -nic user,model=virtio-net-pci \
+         -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:${ssh_port}-:22 \
          ${snapshot}
    else
       (>&2 echo "Must first build a Gentoo VM, try \`./dotfiles build\`")
