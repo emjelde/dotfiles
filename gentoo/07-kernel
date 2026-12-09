@@ -62,8 +62,9 @@ make --quiet defconfig
 ./scripts/config --enable blk_dev_dm
 ./scripts/config --enable dm_crypt
 
-# [*] Cryptographic API  --->
-#     <*> XTS support
+# <*> Cryptographic API  --->
+#     Length-preserving ciphers and modes  --->
+#         <*> XTS (XOR Encrypt XOR with ciphertext stealing)
 ./scripts/config --enable crypto
 ./scripts/config --enable crypto_xts
 
