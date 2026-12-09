@@ -9,3 +9,9 @@ sudo:
     - check_cmd: visudo -cf
     - require:
       - pkg: sudo
+      - file: sudoers.d
+
+sudoers.d:
+  file.directory:
+    - name: /etc/sudoers.d
+    - mode: '0750'
