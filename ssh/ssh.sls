@@ -17,8 +17,11 @@ ssh-variables:
     - text: |
         ## SSH
 
-        # Use gpg-agent for SSH authentication
-        export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+        # Use gpg-agent for SSH authentication, unless another agent is already
+        # set, e.g. one forwarded with ssh -A
+        if [ -z "$SSH_AUTH_SOCK" ]; then
+          export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+        fi
     - require_in:
       - file: bashrc
 
